@@ -43,3 +43,4 @@ node_modules
 database-content.json
 *.db
 
+.DS_Store
