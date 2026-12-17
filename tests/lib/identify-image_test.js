@@ -9,6 +9,7 @@
  */
 
 import path from 'node:path';
+import childProcess from 'node:child_process';
 
 import tape from 'tape';
 import identifyImage from '../../lib/identify-image.js';
@@ -55,4 +56,17 @@ tape('identifyImage - identify fails on non existing file', (test) => {
   const meta = identifyImage(filepath);
 
   test.deepEqual(meta, false);
+});
+
+tape('identifyImage - rejects malformed GraphicsMagick output', (test) => {
+  test.plan(1);
+
+  const original = childProcess.execFileSync;
+  childProcess.execFileSync = () => 'not numeric';
+  try {
+    test.notOk(identifyImage('fixture.png'));
+  }
+  finally {
+    childProcess.execFileSync = original;
+  }
 });

@@ -9,9 +9,9 @@
  */
 
 import fs from 'node:fs';
-import path from 'node:path';
 import {
-  execFile
+  execFile,
+  spawnSync
 } from 'node:child_process';
 
 import tape from 'tape';
@@ -75,7 +75,38 @@ tape('cli should fail when secondary directory do not exist', (test) => {
     test.ok(stderr.trim().indexOf('Secondary directory (') !== -1);
     test.ok(stderr.trim().indexOf(') does not exist') !== -1);
   });
+});
 
+tape('cli should reject unknown options', (test) => {
+  test.plan(1);
+
+  execFile('node', [pkg.bin[pkg.name], '--not-an-option'], null, (error, stdout, stderr) => {
+    test.ok(error && stderr.includes('Invalid option'));
+  });
+});
+
+tape('cli requires a database when skipping reads', (test) => {
+  test.plan(1);
+
+  execFile('node', [pkg.bin[pkg.name], '--skip-reading', 'tests/fixtures/a', 'tests/fixtures/b'], null, (error, stdout) => {
+    test.ok(!error && stdout.includes('Must have existing database'));
+  });
+});
+
+tape('cli supports a dry run', (test) => {
+  test.plan(1);
+
+  const result = spawnSync(process.execPath, [
+    pkg.bin[pkg.name],
+    '--dry-run',
+    'tests/fixtures/a',
+    'tests/fixtures/b'
+  ], {
+    encoding: 'utf8',
+    input: 'n\n'.repeat(20)
+  });
+
+  test.equal(result.status, 0);
 });
 
 /*

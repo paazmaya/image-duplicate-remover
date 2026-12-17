@@ -51,6 +51,10 @@ const getPixelColor = (filepath, x = 0, y = 0) => {
 const deleteConfirmFile = (filepath, options) => {
   console.log(`${filepath}`);
 
+  if (options.dryRun) {
+    return false;
+  }
+
   const answer = readlineSync.question(chalk.red('Delete the above file y/N: '));
   if (answer.match(/^y(es)?$/iu)) {
 
@@ -58,11 +62,9 @@ const deleteConfirmFile = (filepath, options) => {
       console.log(`Removing "${filepath}"`);
     }
 
-    if (!options.dryRun) {
-      fs.unlinkSync(filepath);
+    fs.unlinkSync(filepath);
 
-      return true;
-    }
+    return true;
   }
 
   return false;
@@ -94,7 +96,7 @@ const deleteConfirmList = (item, list, db, options) => {
     }
   });
 
-  statement.finalize();
+  statement.finalize?.();
 
   return total;
 };
@@ -146,7 +148,7 @@ export default (primaryDir, secondaryDir, options) => {
     storeImageData(secondaryImages, db, options);
   }
 
-  findMatching(primaryImages, secondaryImages, db, 'hash').then((matchingFiles) => {
+  return findMatching(primaryImages, secondaryImages, db, 'hash').then((matchingFiles) => {
     handleMatchingFiles(matchingFiles, 'hash', db, options);
 
     return findMatching(primaryImages, secondaryImages, db, 'filesize');
@@ -159,4 +161,10 @@ export default (primaryDir, secondaryDir, options) => {
     db.close();
   });
 
+};
+
+export {
+  deleteConfirmFile,
+  deleteConfirmList,
+  handleMatchingFiles
 };

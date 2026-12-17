@@ -2,6 +2,7 @@
   "name": "image-duplicate-remover",
   "version": "0.2.2",
   "description": "Remove duplicate images from the two given directories recursively",
+  "type": "module",
   "homepage": "https://github.com/paazmaya/image-duplicate-remover",
   "main": "index.js",
   "bin": {
@@ -10,7 +11,7 @@
   "scripts": {
     "lint": "oxlint",
     "test": "c8 --exclude tests tape tests/*_test.js tests/*/*_test.js && rm -rf tmp",
-    "coverage": "c8 --exclude tests report --reporter=text-lcov > coverage.lcov"
+    "coverage": "c8 report --check-coverage --lines 99 --reporter=text && c8 report --reporter=text-lcov > coverage.lcov"
   },
   "engines": {
     "node": ">=24.12.0"
@@ -48,7 +49,8 @@
     "hasha": "~3.0.0",
     "image-extensions": "~1.1.0",
     "optionator": "0.9.4",
-    "readline-sync": "~1.4.9"
+    "readline-sync": "~1.4.9",
+    "tozan": "8.0.0"
   },
   "devDependencies": {
     "c8": "12.0.0",

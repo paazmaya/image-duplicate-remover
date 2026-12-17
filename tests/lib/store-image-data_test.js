@@ -54,3 +54,16 @@ tape('storeImageData - does not use database when list is empty', (test) => {
   const ret = storeImageData([], null, {});
   test.notOk(ret);
 });
+
+tape('storeImageData - handles unreadable files and verbose input', (test) => {
+  test.plan(2);
+
+  const db = {
+    prepare: () => ({
+      run: () => test.fail('run should not be called')
+    })
+  };
+
+  test.equal(storeImageData(['not-here'], db, { verbose: true }), db);
+  test.pass('unreadable item skipped');
+});

@@ -11,7 +11,7 @@
 import path from 'node:path';
 
 import tape from 'tape';
-import compareImages from '../../lib/compare-images.js';
+import compareImages, { normaliseMetrics } from '../../lib/compare-images.js';
 
 tape('compareImages - compare identical images with different exif', (test) => {
   test.plan(1);
@@ -56,4 +56,11 @@ tape('compareImages - compare identical images with different optimisation', (te
     red: 0,
     total: 0
   });
+});
+
+tape('compareImages - reports unsupported input and rejects incomplete metrics', (test) => {
+  test.plan(2);
+
+  test.notOk(compareImages('not-here', 'also-not-here'));
+  test.notOk(normaliseMetrics('Red: 0.0'));
 });

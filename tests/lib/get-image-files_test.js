@@ -26,3 +26,12 @@ tape('getImageFiles - finds fixtures', (test) => {
 
   test.equal(list.length, 4);
 });
+
+tape('getImageFiles - supports verbose logging', (test) => {
+  test.plan(1);
+
+  const list = getImageFiles(path.join('tests', 'fixtures', 'a'), {
+    verbose: true
+  });
+  test.equal(list.length, 4);
+});
