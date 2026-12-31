@@ -20,8 +20,9 @@ The idea is to start from stronger method, while progressing towards a weaker me
 
 Please note that the minimum supported version of [Node.js](https://nodejs.org/en/) is `24.12.0`, which is [the active Long Term Support (LTS) version](https://github.com/nodejs/Release#release-schedule).
 
-Underneath [SQLite](https://github.com/JoshuaWise/better-sqlite3) is used for storing any meta information about the files,
-as sometimes the amount of files to compare is huge.
+SQLite via Node's built-in `node:sqlite` is used for storing metadata. Storage is
+provided by a local, portable adapter, so there is no separate native SQLite or
+unpublished sibling dependency to compile.
 
 It will be possible to reuse the resulting database file and skip reading the files, in the `v0.2.0` release.
 Reading the information from image file is the most time consuming part within the execution of this tool.
@@ -71,11 +72,12 @@ image-duplicate-remover [options] <primary directory> <secondary directory>
   -h, --help             Help and usage instructions
   -V, --version          Version number
   -v, --verbose          Verbose output, will print which file is currently being processed
-  -D, --database String  SQLite database to use
-  -S, --skip-reading     Skip reading the directories, just use the existing database. Requires database
-  -n, --dry-run          Try it out without actually removing anything
+  -D, --database String    SQLite database to use
+  -S, --skip-reading       Reuse an existing database without reading files
+  -n, --dry-run            Show matches without removing files
+  -J, --dump-json String   Write database contents to a JSON file
 
-Version 0.5.0
+Version 0.2.2
 ```
 
 ### Example commands
@@ -86,6 +88,39 @@ The following command shows how two folders are compared, but nothing will be re
 image-duplicate-remover -vn a b
 ```
 
+Database contents are not written to JSON unless `--dump-json <path>` is given.
+For example:
+
+```sh
+image-duplicate-remover -n --dump-json database-content.json a b
+```
+
+## JavaScript API
+
+The default export and the named confirmation helpers are asynchronous. The
+default terminal prompt can be replaced for non-interactive callers and tests:
+
+```js
+import duplicateRemover from 'image-duplicate-remover';
+
+const summary = await duplicateRemover(primaryDirectory, secondaryDirectory, {
+  database: 'images.sqlite',
+  dryRun: false,
+  prompt: async (question) => 'no'
+});
+```
+
+The package ships strict TypeScript declarations and public types together with
+the emitted ESM JavaScript and source maps.
+
+## Runtimes
+
+Node.js 24.12+, Bun 1.4.5+, and Deno 2.9.10+ are release-tested. The emitted
+package and CLI include repeatable API and CLI probes for all three runtimes.
+Because GraphicsMagick runs as an external process, Deno must be started with
+`--allow-run=gm` (the probe also uses `--allow-read` and `--allow-write` for
+fixtures and SQLite).
+
 ## Contributing
 
 First thing to do is to file [an issue](https://github.com/paazmaya/image-duplicate-remover/issues).
@@ -94,21 +129,42 @@ First thing to do is to file [an issue](https://github.com/paazmaya/image-duplic
 
 [Also there is a blog post about "45 Github Issues Dos and Don’ts"](https://davidwalsh.name/45-github-issues-dos-donts).
 
-Linting is done with [Oxlint](https://oxc.rs/docs/guide/usage/linter.html) and can be executed with `npm run lint`.
-There should be no errors appearing after any JavaScript file changes.
+The project is written in strict TypeScript and emits ESM JavaScript,
+declarations, declaration maps, and source maps into `dist`.
+Linting is done with [Oxlint](https://oxc.rs/docs/guide/usage/linter.html).
+The generated `dist` directory is ignored by source control. Build it with
+`npm run build` before explicitly packing or publishing; `.npmignore` ensures
+the npm `files` allowlist includes the compiled CLI and declarations.
 
 ```sh
 npm install
+npm run typecheck
 npm run lint
 ```
 
-Automated testing is done against [Ubuntu at GitHub Actions](https://github.com/paazmaya/image-duplicate-remover/actions/workflows/linting-and-unit-testing.yml)
-and [Windows at AppVeyor](https://ci.appveyor.com/project/paazmaya/image-duplicate-remover).
+Automated testing is done with [`node:test`](https://nodejs.org/api/test.html).
+Run it with `npm test`, or run the complete Node, Bun, and Deno package check
+with `npm run check`. Coverage requires 100% line coverage, with additional
+function and branch thresholds.
 
-Unit tests are written with [`tape`](https://github.com/substack/tape) and can be executed with `npm test`.
-Code coverage is inspected with [`nyc`](https://github.com/istanbuljs/nyc) and
-can be executed with `npm run coverage` after running `npm test`.
-Please make sure it is over 90% at all times.
+## Releasing
+
+The repository intentionally keeps `ignore-scripts=true`. Before publishing:
+
+1. Update the package version and this changelog.
+2. Install GraphicsMagick for the local runtime probes.
+3. Run `npm ci --ignore-scripts` and `npm run check`. This performs type
+   checking, linting, coverage, package inspection, and Node.js/Bun/Deno API
+   and CLI probes.
+4. Run `npm run build` explicitly, then create a tarball with
+   `npm pack --pack-destination <temporary-directory>`.
+5. Inspect the archive for `dist/index.js`, declarations/maps, and executable
+   `dist/bin/image-duplicate-remover.js`.
+6. Publish the verified artifact with `npm publish --ignore-scripts`.
+
+The Deno probe requires `--allow-read`, `--allow-write`, and `--allow-run=gm`.
+`prepack` is a safeguard only when scripts are explicitly enabled; the normal
+release path must build first because lifecycle scripts are disabled.
 
 ## Version history
 

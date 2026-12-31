@@ -5,9 +5,26 @@ It follows the guidance from https://keepachangelog.com/en/1.0.0/.
 
 ## Unreleased
 
+- Convert the runtime and CLI to strict TypeScript ESM with declarations,
+  declaration maps, and source maps
+- Replace `better-sqlite3` and the transitive `tozan` implementation dependency
+  with a local `node:sqlite` adapter while preserving the database schema
+- Replace OpenSSL-dependent file hashing with `node:crypto`
+- Replace `readline-sync` with an asynchronous, injectable prompt API and await
+  the complete removal workflow in the CLI
+- Stop writing `database-content.json` implicitly; database JSON output now
+  requires the explicit `--dump-json` option
+- Remove unconditional metric/debug output and use argument-safe
+  GraphicsMagick subprocess calls
+- Replace Tape with TypeScript `node:test`; 24 tests enforce 100% line and
+  function coverage
+- Add repeatable Node.js, Bun, and Deno API/CLI probes to the existing CI job,
+  reusing its checkout, dependency installation, GraphicsMagick installation,
+  and build; the Deno probe uses `--allow-run=gm`
+- Ignore generated `dist` in source control and document the explicit
+  build-before-pack/publish flow required by `ignore-scripts=true`
 - Migrate linting from ESLint to Oxlint with nursery rules enabled
 - Remove ESLint, eslint-config-paazmaya, and related dependencies
-
 - Minimum supported Node.js version lifted from `22.11.0` to `24.12.0`
 
 ## `v0.5.0` (2024-12-21)

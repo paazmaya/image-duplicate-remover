@@ -4,23 +4,41 @@
   "description": "Remove duplicate images from the two given directories recursively",
   "type": "module",
   "homepage": "https://github.com/paazmaya/image-duplicate-remover",
-  "main": "index.js",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./lib/*.js": {
+      "types": "./dist/lib/*.d.ts",
+      "import": "./dist/lib/*.js"
+    }
+  },
   "bin": {
-    "image-duplicate-remover": "bin/image-duplicate-remover.js"
+    "image-duplicate-remover": "./dist/bin/image-duplicate-remover.js"
   },
   "scripts": {
-    "lint": "oxlint",
-    "test": "c8 --exclude tests tape tests/*_test.js tests/*/*_test.js && rm -rf tmp",
-    "coverage": "c8 report --check-coverage --lines 99 --reporter=text && c8 report --reporter=text-lcov > coverage.lcov"
+    "clean": "node -e \"import('node:fs').then(({rmSync}) => rmSync('dist', {recursive: true, force: true}))\"",
+    "typecheck": "npm run build && tsc -p tsconfig.test.json",
+    "build": "npm run clean && tsc",
+    "prepack": "npm run build",
+    "lint": "oxlint src tests scripts",
+    "test": "npm run build && node --test tests/*.test.ts tests/lib/*.test.ts",
+    "coverage": "npm run build && node --experimental-test-coverage --test-coverage-include='dist/**/*.js' --test-coverage-lines=100 --test-coverage-functions=95 --test-coverage-branches=85 --test tests/*.test.ts tests/lib/*.test.ts",
+    "check:package": "npm run build && node scripts/check-package.mjs",
+    "probe:node": "node scripts/probe-runtimes.mjs node",
+    "probe:bun": "node scripts/probe-runtimes.mjs bun",
+    "probe:deno": "node scripts/probe-runtimes.mjs deno",
+    "probe:runtimes": "npm run probe:node && npm run probe:bun && npm run probe:deno",
+    "check": "npm run typecheck && npm run lint && npm run coverage && npm run check:package && npm run probe:runtimes"
   },
   "engines": {
     "node": ">=24.12.0"
   },
   "files": [
-    "bin",
-    "lib",
-    "index.js",
-    "npm-shrinkwrap.json"
+    "dist"
   ],
   "keywords": [
     "image",
@@ -44,17 +62,11 @@
   },
   "license": "MIT",
   "dependencies": {
-    "better-sqlite3": "13.2.0",
-    "chalk": "~6.0.0",
-    "hasha": "~7.0.0",
-    "image-extensions": "~1.1.0",
-    "optionator": "0.9.4",
-    "readline-sync": "~1.4.9",
-    "tozan": "8.0.0"
+    "image-extensions": "~1.1.0"
   },
   "devDependencies": {
-    "c8": "12.0.0",
+    "@types/node": "24.12.0",
     "oxlint": "1.99.0",
-    "tape": "5.11.0"
+    "typescript": "6.0.3"
   }
 }
