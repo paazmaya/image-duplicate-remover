@@ -67,6 +67,6 @@
   "devDependencies": {
     "@types/node": "24.19.5",
     "oxlint": "1.99.0",
-    "typescript": "6.0.3"
+    "typescript": "7.1.2"
   }
 }
